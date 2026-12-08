@@ -1,1 +1,1230 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HisabKitab — Roommate & Trip Expense Splitter</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #059669;
+      --primary-hover: #047857;
+      --primary-soft: #d1fae5;
+      --primary-text: #065f46;
+      --danger: #ef4444;
+      --danger-soft: #fee2e2;
+      --warning: #f59e0b;
+      --shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+      --radius: 14px;
+    }
+
+    body.dark {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-alt: #0f172a;
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      --border: #334155;
+      --primary: #10b981;
+      --primary-hover: #059669;
+      --primary-soft: rgba(16, 185, 129, 0.16);
+      --primary-text: #6ee7b7;
+      --danger: #f87171;
+      --danger-soft: rgba(248, 113, 113, 0.15);
+      --shadow: 0 4px 20px rgba(0, 0, 0, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      transition: background 0.25s, color 0.25s;
+      padding-bottom: 50px;
+    }
+
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    /* Header */
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      box-shadow: var(--shadow);
+    }
+
+    .header-inner {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-logo {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #10b981, #047857);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 18px;
+    }
+
+    .brand h1 {
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: -0.3px;
+    }
+
+    .brand span {
+      display: block;
+      font-size: 11px;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Buttons */
+    button, .btn {
+      cursor: pointer;
+      border: none;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 13px;
+      padding: 9px 14px;
+      transition: all 0.2s;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      text-decoration: none;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+    .btn-primary:hover { background: var(--primary-hover); }
+
+    .btn-outline {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+    .btn-outline:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .btn-danger-soft {
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+
+    .btn-whatsapp {
+      background: #25d366;
+      color: #fff;
+    }
+    .btn-whatsapp:hover { background: #1ebe5d; }
+
+    .btn-upi {
+      background: var(--primary-soft);
+      color: var(--primary-text);
+      padding: 6px 10px;
+      font-size: 12px;
+      border-radius: 8px;
+    }
+
+    .btn-icon {
+      padding: 8px 10px;
+      font-size: 16px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+
+    /* Cards & Layout */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+      margin-bottom: 18px;
+    }
+
+    .card-title {
+      font-size: 16px;
+      font-weight: 700;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .stat-label {
+      font-size: 12px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .stat-value {
+      font-size: 22px;
+      font-weight: 800;
+      margin-top: 4px;
+      color: var(--primary);
+    }
+
+    /* Inputs */
+    .form-group {
+      margin-bottom: 12px;
+    }
+
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 5px;
+    }
+
+    input[type="text"],
+    input[type="number"],
+    select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      font-size: 14px;
+      outline: none;
+      transition: border 0.2s;
+    }
+
+    input:focus, select:focus {
+      border-color: var(--primary);
+    }
+
+    .inline-form {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .inline-form input {
+      flex: 1;
+      min-width: 130px;
+    }
+
+    /* Group Name Bar */
+    .group-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .group-bar input {
+      font-size: 18px;
+      font-weight: 700;
+      background: transparent;
+      border: 1px dashed var(--border);
+      padding: 8px 12px;
+    }
+
+    /* Members List */
+    .member-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .member-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      gap: 10px;
+    }
+
+    .member-info strong {
+      font-size: 14px;
+      display: block;
+    }
+
+    .member-meta {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .member-balance {
+      text-align: right;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .bal-pos { color: var(--primary); }
+    .bal-neg { color: var(--danger); }
+    .bal-zero { color: var(--text-muted); }
+
+    /* Split Tabs */
+    .split-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      background: var(--surface-alt);
+      padding: 4px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      margin-bottom: 10px;
+    }
+
+    .split-tab {
+      background: transparent;
+      color: var(--text-muted);
+      padding: 7px 8px;
+      font-size: 12px;
+      border-radius: 8px;
+    }
+
+    .split-tab.active {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .split-box {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      margin-bottom: 10px;
+    }
+
+    .split-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .split-row:last-child { border-bottom: none; }
+
+    .split-row label {
+      margin: 0;
+      color: var(--text);
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+    }
+
+    .split-input-wrap {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .split-input-wrap input {
+      width: 90px;
+      padding: 6px 8px;
+      font-size: 13px;
+      text-align: right;
+    }
+
+    .split-status {
+      font-size: 12px;
+      font-weight: 600;
+      margin-top: 8px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .status-ok { color: var(--primary); }
+    .status-err { color: var(--danger); }
+
+    /* Settlements */
+    .settlement-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px;
+      border-radius: 10px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+
+    .settlement-text {
+      font-size: 14px;
+    }
+
+    .settlement-amount {
+      font-weight: 800;
+      color: var(--primary);
+      font-size: 15px;
+    }
+
+    .share-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 14px;
+      flex-wrap: wrap;
+    }
+
+    /* Expense History */
+    .expense-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px;
+      border-radius: 10px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      margin-bottom: 8px;
+    }
+
+    .expense-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .cat-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: var(--primary-soft);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      flex-shrink: 0;
+    }
+
+    .expense-title {
+      font-weight: 700;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 99px;
+      background: var(--primary-soft);
+      color: var(--primary-text);
+      text-transform: uppercase;
+    }
+
+    .expense-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .expense-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .expense-amt {
+      font-weight: 800;
+      font-size: 15px;
+    }
+
+    .delete-btn {
+      background: transparent;
+      color: var(--text-muted);
+      padding: 4px 8px;
+      font-size: 16px;
+    }
+    .delete-btn:hover { color: var(--danger); }
+
+    .empty-state {
+      text-align: center;
+      padding: 22px 12px;
+      color: var(--text-muted);
+      font-size: 13px;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      .grid-2 { grid-template-columns: 1fr; }
+      .stats-grid { grid-template-columns: 1fr; }
+    }
+
+    /* Print / PDF Styles */
+    @media print {
+      header, .no-print, .delete-btn, .share-actions, .inline-form {
+        display: none !important;
+      }
+      body { background: #fff; color: #000; }
+      .card, .stat-card { box-shadow: none; border: 1px solid #cbd5e1; break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-logo">₹</div>
+        <div>
+          <h1>HisabKitab</h1>
+          <span>Roommate & Trip Expense Splitter</span>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button class="btn-outline" onclick="loadDemoData()">Load Demo Data</button>
+        <button class="btn-danger-soft" onclick="resetAll()">Reset</button>
+        <button class="btn-icon" id="themeBtn" onclick="toggleTheme()" title="Toggle Dark Mode">🌙</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="container">
+    <!-- Group Name -->
+    <div class="group-bar">
+      <input type="text" id="groupNameInput" placeholder="Trip ya Room ka naam (jaise: Goa Trip, Room 104)" oninput="updateGroupName(this.value)" />
+    </div>
+
+    <!-- Stats -->
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-label">Total Kharcha</div>
+        <div class="stat-value" id="statTotal">₹0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Members</div>
+        <div class="stat-value" id="statMembers">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Average / Person</div>
+        <div class="stat-value" id="statAvg">₹0</div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <!-- Left Column: Members -->
+      <div>
+        <div class="card">
+          <div class="card-title">👥 Members</div>
+          <form class="inline-form no-print" onsubmit="addMember(event)">
+            <input type="text" id="memberName" placeholder="Dost ka naam" required />
+            <input type="text" id="memberUpi" placeholder="UPI ID (optional)" />
+            <button type="submit" class="btn-primary">+ Add</button>
+          </form>
+          <div id="memberList" class="member-list"></div>
+        </div>
+
+        <!-- Settlements -->
+        <div class="card">
+          <div class="card-title">🤝 Smart Settlement (Kaun Kisko Dega)</div>
+          <div id="settlementList"></div>
+          <div class="share-actions no-print">
+            <button class="btn-whatsapp" onclick="shareWhatsApp()">📲 Share on WhatsApp</button>
+            <button class="btn-outline" onclick="window.print()">🖨️ Save PDF / Print</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Column: Add Expense -->
+      <div>
+        <div class="card no-print">
+          <div class="card-title">➕ Naya Kharcha Add Karein</div>
+          <form id="expenseForm" onsubmit="addExpense(event)">
+            <div class="form-group">
+              <label>Kis cheez par kharch hua?</label>
+              <input type="text" id="expDesc" placeholder="e.g. Petrol, Dinner, Hotel" required />
+            </div>
+
+            <div class="grid-2" style="gap: 10px;">
+              <div class="form-group">
+                <label>Category</label>
+                <select id="expCat">
+                  <option value="food">🍔 Food & Drinks</option>
+                  <option value="travel">🚗 Travel & Fuel</option>
+                  <option value="stay">🏨 Stay & Rent</option>
+                  <option value="snacks">☕ Chai & Snacks</option>
+                  <option value="shopping">🛍️ Shopping</option>
+                  <option value="other">📦 Other</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Amount (₹)</label>
+                <input type="number" id="expAmount" placeholder="0" min="1" step="0.01" required oninput="renderSplitInputs()" />
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label>Kisne pay kiya?</label>
+              <select id="expPaidBy" required></select>
+            </div>
+
+            <div class="form-group">
+              <label>Split Type</label>
+              <div class="split-tabs">
+                <button type="button" class="split-tab active" data-mode="equal" onclick="setSplitMode('equal')">Equal</button>
+                <button type="button" class="split-tab" data-mode="exact" onclick="setSplitMode('exact')">Exact (₹)</button>
+                <button type="button" class="split-tab" data-mode="percent" onclick="setSplitMode('percent')">Percent (%)</button>
+              </div>
+              <div id="splitBox" class="split-box"></div>
+            </div>
+
+            <button type="submit" class="btn-primary" style="width: 100%; padding: 11px;">Add Expense</button>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- Expense History -->
+    <div class="card">
+      <div class="card-title">
+        <span>🧾 Expense History</span>
+        <span id="expCount" style="font-size: 12px; color: var(--text-muted); font-weight: 600;">0 items</span>
+      </div>
+      <div id="expenseList"></div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "hisabkitab_data_v2";
+    const THEME_KEY = "hisabkitab_theme";
+
+    const CAT_ICONS = {
+      food: "🍔",
+      travel: "🚗",
+      stay: "🏨",
+      snacks: "☕",
+      shopping: "🛍️",
+      other: "📦"
+    };
+
+    let state = {
+      groupName: "Meri Trip / Room",
+      members: [],
+      expenses: []
+    };
+
+    let splitMode = "equal";
+
+    // Init
+    function init() {
+      const savedTheme = localStorage.getItem(THEME_KEY);
+      if (savedTheme === "dark") {
+        document.body.classList.add("dark");
+        document.getElementById("themeBtn").textContent = "☀️";
+      }
+
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        try {
+          state = JSON.parse(saved);
+        } catch (e) {
+          console.error("Invalid saved data");
+        }
+      }
+      renderAll();
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function toggleTheme() {
+      const isDark = document.body.classList.toggle("dark");
+      localStorage.setItem(THEME_KEY, isDark ? "dark" : "light");
+      document.getElementById("themeBtn").textContent = isDark ? "☀️" : "🌙";
+    }
+
+    function updateGroupName(val) {
+      state.groupName = val;
+      saveState();
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, m => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[m]));
+    }
+
+    function fmt(num) {
+      return "₹" + Number(num || 0).toLocaleString("en-IN", { maximumFractionDigits: 2 });
+    }
+
+    function round2(n) {
+      return Math.round((n + Number.EPSILON) * 100) / 100;
+    }
+
+    // Members
+    function addMember(e) {
+      e.preventDefault();
+      const nameInput = document.getElementById("memberName");
+      const upiInput = document.getElementById("memberUpi");
+      const name = nameInput.value.trim();
+      const upi = upiInput.value.trim();
+      if (!name) return;
+
+      if (state.members.some(m => m.name.toLowerCase() === name.toLowerCase())) {
+        alert("Yeh naam pehle se added hai!");
+        return;
+      }
+
+      state.members.push({
+        id: "m_" + Date.now() + Math.floor(Math.random() * 100),
+        name,
+        upi
+      });
+      nameInput.value = "";
+      upiInput.value = "";
+      saveState();
+      renderAll();
+    }
+
+    function removeMember(id) {
+      const used = state.expenses.some(exp => exp.paidBy === id || (exp.splits && exp.splits[id] > 0));
+      if (used) {
+        alert("Is member ke naam par expenses added hain. Pehle un expenses ko delete karein.");
+        return;
+      }
+      state.members = state.members.filter(m => m.id !== id);
+      saveState();
+      renderAll();
+    }
+
+    // Split UI
+    function setSplitMode(mode) {
+      splitMode = mode;
+      document.querySelectorAll(".split-tab").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.mode === mode);
+      });
+      renderSplitInputs();
+    }
+
+    function renderSplitInputs() {
+      const box = document.getElementById("splitBox");
+      const amount = parseFloat(document.getElementById("expAmount").value) || 0;
+
+      if (state.members.length === 0) {
+        box.innerHTML = `<div class="empty-state" style="padding:10px;">Pehle kam se kam 2 members add karein.</div>`;
+        return;
+      }
+
+      let html = "";
+      if (splitMode === "equal") {
+        html = state.members.map(m => `
+          <div class="split-row">
+            <label>
+              <input type="checkbox" class="eq-check" value="${m.id}" checked onchange="updateEqualPreview()" />
+              ${escapeHtml(m.name)}
+            </label>
+            <span class="eq-share" data-id="${m.id}" style="font-size:13px; color:var(--text-muted); font-weight:600;">₹0</span>
+          </div>
+        `).join("");
+        box.innerHTML = html;
+        updateEqualPreview();
+      } else if (splitMode === "exact") {
+        html = state.members.map(m => `
+          <div class="split-row">
+            <label>${escapeHtml(m.name)}</label>
+            <div class="split-input-wrap">
+              <span>₹</span>
+              <input type="number" class="exact-input" data-id="${m.id}" min="0" step="0.01" placeholder="0" oninput="updateExactStatus()" />
+            </div>
+          </div>
+        `).join("") + `<div id="exactStatus" class="split-status"></div>`;
+        box.innerHTML = html;
+        updateExactStatus();
+      } else if (splitMode === "percent") {
+        const defaultPct = round2(100 / state.members.length);
+        html = state.members.map(m => `
+          <div class="split-row">
+            <label>${escapeHtml(m.name)}</label>
+            <div class="split-input-wrap">
+              <span class="pct-rupee" data-id="${m.id}" style="font-size:12px; color:var(--text-muted);">₹0</span>
+              <input type="number" class="pct-input" data-id="${m.id}" min="0" max="100" step="0.1" value="${defaultPct}" oninput="updatePercentStatus()" />
+              <span>%</span>
+            </div>
+          </div>
+        `).join("") + `<div id="pctStatus" class="split-status"></div>`;
+        box.innerHTML = html;
+        updatePercentStatus();
+      }
+    }
+
+    function updateEqualPreview() {
+      const amount = parseFloat(document.getElementById("expAmount").value) || 0;
+      const checked = Array.from(document.querySelectorAll(".eq-check:checked")).map(c => c.value);
+      const share = checked.length > 0 ? round2(amount / checked.length) : 0;
+
+      document.querySelectorAll(".eq-share").forEach(el => {
+        el.textContent = checked.includes(el.dataset.id) ? fmt(share) : "₹0";
+      });
+    }
+
+    function updateExactStatus() {
+      const amount = parseFloat(document.getElementById("expAmount").value) || 0;
+      let sum = 0;
+      document.querySelectorAll(".exact-input").forEach(inp => {
+        sum += parseFloat(inp.value) || 0;
+      });
+      const rem = round2(amount - sum);
+      const el = document.getElementById("exactStatus");
+      if (!el) return;
+
+      if (Math.abs(rem) < 0.05 && amount > 0) {
+        el.innerHTML = `<span class="status-ok">✔ Perfect match (${fmt(sum)})</span>`;
+      } else {
+        el.innerHTML = `<span class="status-err">Baaki: ${fmt(rem)} (Total: ${fmt(sum)} / ${fmt(amount)})</span>`;
+      }
+    }
+
+    function updatePercentStatus() {
+      const amount = parseFloat(document.getElementById("expAmount").value) || 0;
+      let sumPct = 0;
+      document.querySelectorAll(".pct-input").forEach(inp => {
+        const pct = parseFloat(inp.value) || 0;
+        sumPct += pct;
+        const rupeeEl = document.querySelector(`.pct-rupee[data-id="${inp.dataset.id}"]`);
+        if (rupeeEl) rupeeEl.textContent = fmt(round2((amount * pct) / 100));
+      });
+      sumPct = round2(sumPct);
+      const el = document.getElementById("pctStatus");
+      if (!el) return;
+
+      if (Math.abs(100 - sumPct) < 0.15) {
+        el.innerHTML = `<span class="status-ok">✔ Total: ${sumPct}%</span>`;
+      } else {
+        el.innerHTML = `<span class="status-err">Total: ${sumPct}% (100% hona chahiye)</span>`;
+      }
+    }
+
+    // Add Expense
+    function addExpense(e) {
+      e.preventDefault();
+      if (state.members.length === 0) {
+        alert("Pehle members add karein!");
+        return;
+      }
+
+      const desc = document.getElementById("expDesc").value.trim();
+      const category = document.getElementById("expCat").value;
+      const amount = round2(parseFloat(document.getElementById("expAmount").value) || 0);
+      const paidBy = document.getElementById("expPaidBy").value;
+
+      if (!desc || amount <= 0 || !paidBy) return;
+
+      const splits = {};
+
+      if (splitMode === "equal") {
+        const checked = Array.from(document.querySelectorAll(".eq-check:checked")).map(c => c.value);
+        if (checked.length === 0) {
+          alert("Kam se kam ek member select karein!");
+          return;
+        }
+        const share = round2(amount / checked.length);
+        let assigned = 0;
+        checked.forEach((id, idx) => {
+          if (idx === checked.length - 1) {
+            splits[id] = round2(amount - assigned);
+          } else {
+            splits[id] = share;
+            assigned += share;
+          }
+        });
+      } else if (splitMode === "exact") {
+        let sum = 0;
+        document.querySelectorAll(".exact-input").forEach(inp => {
+          const v = round2(parseFloat(inp.value) || 0);
+          if (v > 0) {
+            splits[inp.dataset.id] = v;
+            sum += v;
+          }
+        });
+        if (Math.abs(amount - sum) > 0.05) {
+          alert(`Exact split ka total (${fmt(sum)}) expense amount (${fmt(amount)}) ke barabar hona chahiye!`);
+          return;
+        }
+      } else if (splitMode === "percent") {
+        let sumPct = 0;
+        const pcts = [];
+        document.querySelectorAll(".pct-input").forEach(inp => {
+          const p = parseFloat(inp.value) || 0;
+          sumPct += p;
+          if (p > 0) pcts.push({ id: inp.dataset.id, p });
+        });
+        if (Math.abs(100 - sumPct) > 0.15) {
+          alert(`Percentage ka total 100% hona chahiye (abhi ${round2(sumPct)}% hai).`);
+          return;
+        }
+        let assigned = 0;
+        pcts.forEach((item, idx) => {
+          if (idx === pcts.length - 1) {
+            splits[item.id] = round2(amount - assigned);
+          } else {
+            const val = round2((amount * item.p) / 100);
+            splits[item.id] = val;
+            assigned += val;
+          }
+        });
+      }
+
+      state.expenses.unshift({
+        id: "e_" + Date.now(),
+        desc,
+        category,
+        amount,
+        paidBy,
+        splitType: splitMode,
+        splits,
+        date: new Date().toLocaleDateString("en-IN", { day: "numeric", month: "short" })
+      });
+
+      document.getElementById("expenseForm").reset();
+      saveState();
+      renderAll();
+    }
+
+    function deleteExpense(id) {
+      state.expenses = state.expenses.filter(e => e.id !== id);
+      saveState();
+      renderAll();
+    }
+
+    // Calculations & Smart Settlement
+    function calculateBalances() {
+      const paid = {};
+      const owed = {};
+      state.members.forEach(m => {
+        paid[m.id] = 0;
+        owed[m.id] = 0;
+      });
+
+      state.expenses.forEach(exp => {
+        if (paid[exp.paidBy] !== undefined) {
+          paid[exp.paidBy] = round2(paid[exp.paidBy] + exp.amount);
+        }
+        Object.entries(exp.splits || {}).forEach(([mid, share]) => {
+          if (owed[mid] !== undefined) {
+            owed[mid] = round2(owed[mid] + share);
+          }
+        });
+      });
+
+      const net = {};
+      state.members.forEach(m => {
+        net[m.id] = round2(paid[m.id] - owed[m.id]);
+      });
+
+      return { paid, owed, net };
+    }
+
+    function calculateSettlements(net) {
+      const debtors = [];
+      const creditors = [];
+
+      Object.entries(net).forEach(([id, bal]) => {
+        if (bal < -0.05) debtors.push({ id, amount: Math.abs(bal) });
+        else if (bal > 0.05) creditors.push({ id, amount: bal });
+      });
+
+      debtors.sort((a, b) => b.amount - a.amount);
+      creditors.sort((a, b) => b.amount - a.amount);
+
+      const settlements = [];
+      let i = 0, j = 0;
+
+      while (i < debtors.length && j < creditors.length) {
+        const pay = round2(Math.min(debtors[i].amount, creditors[j].amount));
+        if (pay > 0.05) {
+          settlements.push({
+            from: debtors[i].id,
+            to: creditors[j].id,
+            amount: pay
+          });
+        }
+        debtors[i].amount = round2(debtors[i].amount - pay);
+        creditors[j].amount = round2(creditors[j].amount - pay);
+
+        if (debtors[i].amount <= 0.05) i++;
+        if (creditors[j].amount <= 0.05) j++;
+      }
+
+      return settlements;
+    }
+
+    function getMember(id) {
+      return state.members.find(m => m.id === id) || { name: "Unknown", upi: "" };
+    }
+
+    // Render Everything
+    function renderAll() {
+      document.getElementById("groupNameInput").value = state.groupName;
+
+      const totalExp = round2(state.expenses.reduce((s, e) => s + e.amount, 0));
+      const mCount = state.members.length;
+      const avg = mCount > 0 ? round2(totalExp / mCount) : 0;
+
+      document.getElementById("statTotal").textContent = fmt(totalExp);
+      document.getElementById("statMembers").textContent = mCount;
+      document.getElementById("statAvg").textContent = fmt(avg);
+
+      const { paid, net } = calculateBalances();
+
+      // Paid By Select
+      const paidBySelect = document.getElementById("expPaidBy");
+      const prevPaidBy = paidBySelect.value;
+      paidBySelect.innerHTML = state.members.length
+        ? state.members.map(m => `<option value="${m.id}">${escapeHtml(m.name)}</option>`).join("")
+        : `<option value="">Pehle member add karein</option>`;
+      if (state.members.some(m => m.id === prevPaidBy)) paidBySelect.value = prevPaidBy;
+
+      // Members List
+      const memberList = document.getElementById("memberList");
+      if (mCount === 0) {
+        memberList.innerHTML = `<div class="empty-state">Abhi koi member nahi hai. Upar se dost add karein ya "Load Demo Data" dabayein.</div>`;
+      } else {
+        memberList.innerHTML = state.members.map(m => {
+          const b = net[m.id] || 0;
+          const balClass = b > 0.05 ? "bal-pos" : b < -0.05 ? "bal-neg" : "bal-zero";
+          const balText = b > 0.05 ? `Lena hai ${fmt(b)}` : b < -0.05 ? `Dena hai ${fmt(Math.abs(b))}` : "Settled ✔";
+          return `
+            <div class="member-item">
+              <div class="member-info">
+                <strong>${escapeHtml(m.name)}</strong>
+                <div class="member-meta">Total Paid: ${fmt(paid[m.id])}${m.upi ? " • " + escapeHtml(m.upi) : ""}</div>
+              </div>
+              <div style="display:flex; align-items:center; gap:8px;">
+                <div class="member-balance ${balClass}">${balText}</div>
+                <button class="delete-btn no-print" onclick="removeMember('${m.id}')" title="Remove">×</button>
+              </div>
+            </div>
+          `;
+        }).join("");
+      }
+
+      // Settlements
+      const settlements = calculateSettlements(net);
+      const settlementList = document.getElementById("settlementList");
+      if (state.expenses.length === 0) {
+        settlementList.innerHTML = `<div class="empty-state">Kharcha add karne par yahan final hisaab dikhega.</div>`;
+      } else if (settlements.length === 0) {
+        settlementList.innerHTML = `<div class="empty-state" style="color:var(--primary); font-weight:700;">🎉 Sabka hisaab barabar hai!</div>`;
+      } else {
+        settlementList.innerHTML = settlements.map(s => {
+          const fromM = getMember(s.from);
+          const toM = getMember(s.to);
+          const upiBtn = toM.upi
+            ? `<a class="btn btn-upi no-print" href="upi://pay?pa=${encodeURIComponent(toM.upi)}&pn=${encodeURIComponent(toM.name)}&am=${s.amount}&cu=INR&tn=${encodeURIComponent(state.groupName + ' Hisab')}">Pay via UPI</a>`
+            : "";
+          return `
+            <div class="settlement-item">
+              <div class="settlement-text">
+                <strong>${escapeHtml(fromM.name)}</strong> ➔ <strong>${escapeHtml(toM.name)}</strong>
+              </div>
+              <div style="display:flex; align-items:center; gap:10px;">
+                <span class="settlement-amount">${fmt(s.amount)}</span>
+                ${upiBtn}
+              </div>
+            </div>
+          `;
+        }).join("");
+      }
+
+      // Expense History
+      document.getElementById("expCount").textContent = `${state.expenses.length} items`;
+      const expenseList = document.getElementById("expenseList");
+      if (state.expenses.length === 0) {
+        expenseList.innerHTML = `<div class="empty-state">Abhi tak koi kharcha add nahi hua hai.</div>`;
+      } else {
+        expenseList.innerHTML = state.expenses.map(exp => {
+          const payer = getMember(exp.paidBy);
+          const icon = CAT_ICONS[exp.category] || "📦";
+          return `
+            <div class="expense-item">
+              <div class="expense-left">
+                <div class="cat-icon">${icon}</div>
+                <div>
+                  <div class="expense-title">
+                    ${escapeHtml(exp.desc)}
+                    <span class="badge">${escapeHtml(exp.splitType || "equal")}</span>
+                  </div>
+                  <div class="expense-sub">Paid by <strong>${escapeHtml(payer.name)}</strong> • ${exp.date || ""}</div>
+                </div>
+              </div>
+              <div class="expense-right">
+                <span class="expense-amt">${fmt(exp.amount)}</span>
+                <button class="delete-btn no-print" onclick="deleteExpense('${exp.id}')" title="Delete">🗑️</button>
+              </div>
+            </div>
+          `;
+        }).join("");
+      }
+
+      renderSplitInputs();
+    }
+
+    // WhatsApp Share
+    function shareWhatsApp() {
+      if (state.expenses.length === 0) {
+        alert("Share karne ke liye pehle koi expense add karein!");
+        return;
+      }
+
+      const { net } = calculateBalances();
+      const settlements = calculateSettlements(net);
+      const totalExp = round2(state.expenses.reduce((s, e) => s + e.amount, 0));
+
+      let text = `*🧾 ${state.groupName} — Hisab Summary*\n`;
+      text += `💰 Total Kharcha: ${fmt(totalExp)}\n\n`;
+      text += `*🤝 Final Settlement:*\n`;
+
+      if (settlements.length === 0) {
+        text += `Sabka hisaab barabar hai! 🎉\n`;
+      } else {
+        settlements.forEach(s => {
+          const fromM = getMember(s.from);
+          const toM = getMember(s.to);
+          text += `• ${fromM.name} ➔ ${toM.name}: *${fmt(s.amount)}*${toM.upi ? ` (UPI: ${toM.upi})` : ""}\n`;
+        });
+      }
+
+      text += `\n_Calculated via HisabKitab_`;
+      const url = `https://wa.me/?text=${encodeURIComponent(text)}`;
+      window.open(url, "_blank");
+    }
+
+    // Demo Data
+    function loadDemoData() {
+      const m1 = "m_demo1", m2 = "m_demo2", m3 = "m_demo3", m4 = "m_demo4";
+      state = {
+        groupName: "Goa Weekend Trip",
+        members: [
+          { id: m1, name: "Rahul", upi: "rahul@okaxis" },
+          { id: m2, name: "Amit", upi: "amit@ybl" },
+          { id: m3, name: "Priya", upi: "priya@okicici" },
+          { id: m4, name: "Neha", upi: "" }
+        ],
+        expenses: [
+          {
+            id: "e_d1",
+            desc: "Resort Booking (2 Nights)",
+            category: "stay",
+            amount: 8000,
+            paidBy: m1,
+            splitType: "equal",
+            splits: { [m1]: 2000, [m2]: 2000, [m3]: 2000, [m4]: 2000 },
+            date: "12 Dec"
+          },
+          {
+            id: "e_d2",
+            desc: "Scooty Rent & Petrol",
+            category: "travel",
+            amount: 2400,
+            paidBy: m2,
+            splitType: "exact",
+            splits: { [m1]: 800, [m2]: 800, [m3]: 400, [m4]: 400 },
+            date: "13 Dec"
+          },
+          {
+            id: "e_d3",
+            desc: "Beach Shack Dinner",
+            category: "food",
+            amount: 3200,
+            paidBy: m3,
+            splitType: "percent",
+            splits: { [m1]: 960, [m2]: 960, [m3]: 640, [m4]: 640 },
+            date: "13 Dec"
+          }
+        ]
+      };
+      saveState();
+      renderAll();
+    }
+
+    function resetAll() {
+      if (!confirm("Kya aap saara data clear karna chahte hain?")) return;
+      state = { groupName: "Meri Trip / Room", members: [], expenses: [] };
+      saveState();
+      renderAll();
+    }
+
+    init();
+  </script>
+</body>
+</html>
